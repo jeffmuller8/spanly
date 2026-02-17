@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanly - Split Panoramas for Instagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Spanly</h1>
+      <p class="tagline">Turn your panoramas into perfect Instagram carousels</p>
+    </header>
+
+    <main>
+      <!-- Upload Zone -->
+      <div id="upload-zone" class="upload-zone">
+        <div class="upload-content">
+          <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="upload-text">Drag & drop your image here</p>
+          <p class="upload-hint">or click to browse</p>
+          <p class="upload-formats">Supports JPG, PNG, WebP</p>
+        </div>
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+
+      <!-- Preview Section (hidden until image loaded) -->
+      <div id="preview-section" class="preview-section hidden">
+        <div class="preview-header">
+          <h2>Preview</h2>
+          <button id="reset-btn" class="btn btn-secondary">Choose Different Image</button>
+        </div>
+
+        <!-- Original Image with Split Overlay -->
+        <div class="original-preview">
+          <div class="preview-title-row">
+            <h3>Original Image</h3>
+            <p class="drag-hint">Drag to pan, use slider to zoom</p>
+          </div>
+          <div class="image-container" id="image-container">
+            <img id="original-image" alt="Original image">
+            <div id="split-overlay" class="split-overlay"></div>
+          </div>
+          <p id="image-info" class="image-info"></p>
+        </div>
+
+        <!-- Tile Count Selection -->
+        <div class="format-controls">
+          <label>Number of tiles:</label>
+          <div class="tile-count-buttons">
+            <button class="tile-count-btn active" data-count="2">2</button>
+            <button class="tile-count-btn" data-count="3">3</button>
+            <button class="tile-count-btn" data-count="4">4</button>
+            <button class="tile-count-btn" data-count="5">5</button>
+          </div>
+        </div>
+
+        <!-- Height Control -->
+        <div class="zoom-control">
+          <label>Output Height:</label>
+          <div class="zoom-slider-container">
+            <span class="zoom-label">Short</span>
+            <input type="range" id="zoom-slider" min="566" max="1440" step="1" value="1440">
+            <span class="zoom-label">Tall</span>
+          </div>
+        </div>
+
+        <!-- Tiles Preview -->
+        <div class="tiles-preview">
+          <h3>Generated Tiles</h3>
+          <div id="tiles-container" class="tiles-container"></div>
+        </div>
+
+      </div>
+    </main>
+
+    <footer>
+      <p>Optimized for Instagram at 1080px</p>
+    </footer>
+  </div>
+
+  <!-- Hidden canvas for image processing -->
+  <canvas id="processing-canvas" hidden></canvas>
+
+  <!-- Preview Modal -->
+  <div id="preview-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">&times;</button>
+      <div class="carousel">
+        <button class="carousel-btn carousel-prev" id="carousel-prev">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <div class="carousel-track" id="carousel-track"></div>
+        <button class="carousel-btn carousel-next" id="carousel-next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+      <div class="carousel-dots" id="carousel-dots"></div>
+      <p class="carousel-hint">Swipe or use arrows to preview carousel</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
