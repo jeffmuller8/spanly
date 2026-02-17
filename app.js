@@ -69,6 +69,7 @@
       btn.addEventListener('click', () => {
         tileCount = parseInt(btn.dataset.count);
         updateTileCountButtons();
+        updateSliderMax();
         updatePreview();
         generateTiles();
       });
@@ -134,9 +135,29 @@
   function showPreview() {
     uploadZone.style.display = 'none';
     previewSection.classList.remove('hidden');
+    updateSliderMax();
     updatePreview();
     updateImageInfo();
     generateTiles();
+  }
+
+  function updateSliderMax() {
+    if (!currentImage || !heightSlider) return;
+
+    // Calculate max height that preserves aspect ratio
+    // Each tile has width = imageWidth / tileCount, and we output at OUTPUT_WIDTH
+    // To preserve aspect ratio: outputHeight / OUTPUT_WIDTH = srcH / srcTileW
+    // maxHeight = OUTPUT_WIDTH * imageHeight / (imageWidth / tileCount)
+    const maxAllowedHeight = Math.floor(OUTPUT_WIDTH * currentImage.height * tileCount / currentImage.width);
+    const clampedMax = Math.min(maxAllowedHeight, MAX_HEIGHT);
+
+    heightSlider.max = Math.max(MIN_HEIGHT, clampedMax);
+
+    // Clamp current value if needed
+    if (outputHeight > clampedMax) {
+      outputHeight = clampedMax;
+      heightSlider.value = clampedMax;
+    }
   }
 
   function updatePreview() {
@@ -156,9 +177,9 @@
     originalImage.style.height = displayHeight + 'px';
     originalImage.style.transform = 'none';
 
-    // Overlay: full width, height = outputHeight (clamped to image height)
-    // Since preview width = output width, the scale is 1:1
-    const overlayH = Math.min(outputHeight, displayHeight);
+    // Overlay height = outputHeight / tileCount (each tile captures this much height)
+    // This maintains aspect ratio: srcTileW/srcH = OUTPUT_WIDTH/outputHeight
+    const overlayH = Math.min(outputHeight / tileCount, displayHeight);
     const maxPanOffset = Math.max(0, displayHeight - overlayH);
     const overlayTop = panY * maxPanOffset;
 
@@ -225,7 +246,7 @@
 
     const imgAspect = currentImage.width / currentImage.height;
     const displayHeight = PREVIEW_WIDTH / imgAspect;
-    const overlayH = Math.min(outputHeight, displayHeight);
+    const overlayH = Math.min(outputHeight / tileCount, displayHeight);
     const maxPanOffset = Math.max(0, displayHeight - overlayH);
 
     if (maxPanOffset > 0) {
@@ -251,7 +272,8 @@
     // Calculate source region
     const imgAspect = currentImage.width / currentImage.height;
     const displayHeight = PREVIEW_WIDTH / imgAspect;
-    const overlayH = Math.min(outputHeight, displayHeight);
+    // Each tile captures outputHeight/tileCount of the display height
+    const overlayH = Math.min(outputHeight / tileCount, displayHeight);
     const maxPanOffset = Math.max(0, displayHeight - overlayH);
     const overlayTop = panY * maxPanOffset;
 
@@ -261,16 +283,19 @@
     const srcH = overlayH * scale;
     const srcTileW = currentImage.width / tileCount;
 
+    // Actual output height preserving aspect ratio
+    const actualOutputHeight = Math.round(overlayH * tileCount);
+
     for (let i = 0; i < tileCount; i++) {
       const srcX = srcTileW * i;
 
       canvas.width = OUTPUT_WIDTH;
-      canvas.height = outputHeight;
+      canvas.height = actualOutputHeight;
 
       ctx.drawImage(
         currentImage,
         srcX, srcY, srcTileW, srcH,
-        0, 0, OUTPUT_WIDTH, outputHeight
+        0, 0, OUTPUT_WIDTH, actualOutputHeight
       );
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
@@ -368,7 +393,11 @@
 
   function updateImageInfo() {
     if (!currentImage) return;
-    imageInfo.textContent = `Original: ${currentImage.width}×${currentImage.height} → Output: ${OUTPUT_WIDTH}×${outputHeight} per tile`;
+    const imgAspect = currentImage.width / currentImage.height;
+    const displayHeight = PREVIEW_WIDTH / imgAspect;
+    const overlayH = Math.min(outputHeight / tileCount, displayHeight);
+    const actualOutputHeight = Math.round(overlayH * tileCount);
+    imageInfo.textContent = `Original: ${currentImage.width}×${currentImage.height} → Output: ${OUTPUT_WIDTH}×${actualOutputHeight} per tile`;
   }
 
   function reset() {
